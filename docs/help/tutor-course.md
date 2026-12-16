@@ -44,10 +44,10 @@ work.
 **Assignments** are the rows you act on. The icon's corner shows the grading
 status you set (green for corrected, red for correction necessary, amber for
 improvement possible); the badge on it shows the student's last test result
-and whether they submitted. The numbers behind the name are the student's
-budgets — `(2/5)` means two test runs used of five allowed, and the second
-pair counts submissions — followed by the test result and the grade as
-percentages. Hover for the same information in words, including who graded it.
+and whether that tested version was submitted. The numbers behind the name are
+the student's budgets — `(2/5)` means two test runs used of five allowed, and
+the second pair counts submissions — followed by the test result and the grade
+as percentages. Hover for the same information in words, including who graded it.
 
 Clicking an assignment downloads the student's latest submission and the
 reference solution, and opens the test results if there are any. See

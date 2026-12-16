@@ -12,6 +12,39 @@ export type ContentIconShape = 'circle' | 'square';
 export type ContentIconBadge = 'success' | 'success-submitted' | 'failure' | 'failure-submitted' | 'submitted' | 'none';
 export type ContentIconCorner = 'corrected' | 'correction_necessary' | 'correction_possible' | 'none';
 
+/** The fields of a course-content row the assignment badge is read from. */
+export interface AssignmentBadgeSource {
+  /** Whether any version of the assignment was ever submitted. */
+  submitted?: boolean | null;
+  /** The last finished test run: its score and whether the version it tested was submitted. */
+  result?: { result?: number | null; submit?: boolean | null } | null;
+}
+
+/**
+ * The badge an assignment square carries. It describes the last tested
+ * version: whether its tests passed, and whether *that version* was
+ * submitted. An earlier submission of some other version does not count, so
+ * a passing test after a failed submission shows one check, not the double
+ * check that means "done" (computor-org/issues#404).
+ */
+export function assignmentBadge(content: AssignmentBadgeSource | null | undefined): ContentIconBadge {
+  const result = content?.result;
+  const score = result?.result;
+  if (typeof score === 'number') {
+    // A backend that does not say whether the tested version was submitted
+    // leaves only the assignment-wide flag to go on.
+    const testedVersionSubmitted = typeof result?.submit === 'boolean'
+      ? result.submit
+      : content?.submitted === true;
+    if (score === 1) {
+      return testedVersionSubmitted ? 'success-submitted' : 'success';
+    }
+    return testedVersionSubmitted ? 'failure-submitted' : 'failure';
+  }
+  // Submitted, but no test of it has finished yet.
+  return content?.submitted === true ? 'submitted' : 'none';
+}
+
 export function contentIconSvg(
   color: string,
   shape: ContentIconShape,

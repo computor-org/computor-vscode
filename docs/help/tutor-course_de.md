@@ -46,10 +46,11 @@ Einheit nie wartende Arbeit verbirgt.
 **Aufgaben** sind die Zeilen, mit denen du arbeitest. Die Ecke des Symbols
 zeigt den Bewertungsstatus, den du gesetzt hast (grün für korrigiert, rot für
 nötige Korrektur, bernsteinfarben für mögliche Verbesserung); die Markierung
-darauf zeigt das letzte Testergebnis der Person und ob sie abgegeben hat. Die
-Zahlen hinter dem Namen sind die Kontingente der Person: `(2/5)` bedeutet, dass
-zwei von fünf erlaubten Testläufen verbraucht sind, und das zweite Zahlenpaar
-zählt die Abgaben. Danach folgen das Testergebnis und die Bewertung in Prozent.
+darauf zeigt das letzte Testergebnis der Person und ob sie genau diese Version
+abgegeben hat. Die Zahlen hinter dem Namen sind die Kontingente der Person:
+`(2/5)` bedeutet, dass zwei von fünf erlaubten Testläufen verbraucht sind, und
+das zweite Zahlenpaar zählt die Abgaben. Danach folgen das Testergebnis und die
+Bewertung in Prozent.
 Fährst du mit der Maus über die Zeile, erhältst du dieselben Angaben in Worten,
 einschließlich der Person, die bewertet hat.
 
