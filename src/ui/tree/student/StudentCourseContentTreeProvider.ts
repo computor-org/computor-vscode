@@ -15,6 +15,7 @@ import {
 import { hiddenBadge, isHidden } from '../visibility';
 import { SubmissionGroupStudentList, CourseContentStudentList, CourseContentTypeList, CourseContentKindList } from '../../../types/generated';
 import { IconGenerator } from '../../../utils/IconGenerator';
+import { assignmentBadge, ContentIconBadge, ContentIconCorner } from '../../../utils/contentIconSvg';
 import { UiStateService } from '../../../services/UiStateService';
 import { studentOpenFileCommand } from '../../editorLayout';
 import { isCourseWelcomeContent, registerCourseWelcome } from '../../../services/WorkspaceCourseLanding';
@@ -1849,8 +1850,8 @@ class CourseContentItem extends TreeItem implements Partial<CloneRepositoryItem>
             const shape = derivedContentType?.course_content_kind_id === 'assignment' ? 'square' : 'circle';
 
             // Determine success/failure badge for assignments with grading info
-            let badge: 'success' | 'success-submitted' | 'failure' | 'failure-submitted' | 'submitted' | 'none' = 'none';
-            let corner: 'corrected' | 'correction_necessary' | 'correction_possible' | 'none' = 'none';
+            let badge: ContentIconBadge = 'none';
+            let corner: ContentIconCorner = 'none';
 
             // Get status: prefer courseContent.status (works for both assignments and units),
             // fallback to submissionGroup.status for backward compatibility
@@ -1860,22 +1861,7 @@ class CourseContentItem extends TreeItem implements Partial<CloneRepositoryItem>
             else if (status === 'correction_possible' || status === 'improvement_possible') corner = 'correction_possible';
 
             if (shape === 'square') {
-                const result = this.courseContent?.result?.result as number | undefined;
-                const submitted = this.courseContent?.submitted;
-
-                if (typeof result === 'number') {
-                    // Has test result
-                    if (result === 1) {
-                        // Test passed
-                        badge = submitted === true ? 'success-submitted' : 'success';
-                    } else {
-                        // Test failed
-                        badge = submitted === true ? 'failure-submitted' : 'failure';
-                    }
-                } else if (submitted === true) {
-                    // Submitted but not tested yet
-                    badge = 'submitted';
-                }
+                badge = assignmentBadge(this.courseContent);
             }
 
             this.iconPath = (badge === 'none' && corner === 'none')
@@ -2076,7 +2062,14 @@ class CourseContentItem extends TreeItem implements Partial<CloneRepositoryItem>
         if (typeof result === 'number') {
             parts.push(say(`last tested ${Math.round(result * 100)}%`, `zuletzt getestet: ${Math.round(result * 100)} %`));
         }
-        if (this.courseContent?.submitted) parts.push(say('submitted', 'abgegeben'));
+        // Says what the badge shows: whether the tested version was submitted,
+        // not merely whether anything was (computor-org/issues#404).
+        const badge = assignmentBadge(this.courseContent);
+        if (badge === 'success-submitted' || badge === 'failure-submitted' || badge === 'submitted') {
+            parts.push(say('submitted', 'abgegeben'));
+        } else if (this.courseContent?.submitted) {
+            parts.push(say('another version submitted', 'eine andere Version abgegeben'));
+        }
         if (unreadCount > 0) {
             parts.push(say(`${unreadCount} unread messages`, `${unreadCount} ungelesene Nachrichten`));
         }

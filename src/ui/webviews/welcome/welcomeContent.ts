@@ -630,7 +630,7 @@ function renderMarks(say: Say, includeHelp = true): string {
     [mark('square', assignmentColour),
       say('An assignment that has not been tested yet.', 'Eine Aufgabe, die noch nicht getestet ist.')],
     [mark('square', assignmentColour, 'success'),
-      say('All tests passed, not submitted yet.', 'Alle Tests bestanden, noch nicht abgegeben.')],
+      say('All tests passed, this version is not submitted yet.', 'Alle Tests bestanden, diese Version ist noch nicht abgegeben.')],
     [mark('square', assignmentColour, 'failure'),
       say('Not all tests passed yet. Improve your solution and test again.', 'Noch nicht alle Tests bestanden. Verbessere deine Lösung und teste noch einmal.')],
     [mark('square', assignmentColour, 'success-submitted'),
