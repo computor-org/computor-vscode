@@ -285,8 +285,16 @@ Inhaltstypen legen fest, um welche Art von Arbeit es sich handelt:
 2. Lege Folgendes fest:
    - Art des Inhalts (mit oder ohne Abgabe)
    - Name (z. B. „Hausübung“, „Labor“, „Prüfung“)
-   - Farbe (optional)
+   - Farbe: eine der vordefinierten Farben, eine aus **Meine Farben** oder **Andere Farbe …**, um
+     einen Hex-Wert, `rgb()`, `hsl()` oder einen CSS-Farbnamen einzugeben (eine eingegebene Farbe
+     landet unter **Meine Farben**)
 3. Verwende diesen Typ, wenn du Kursinhalte anlegst
+
+Um die Farbe eines Typs später zu ändern, klicke auf den Typ: Seine Seite zeigt die
+Farbauswahl, die vordefinierten Farben und **Meine Farben**. Klicke auf ein Farbfeld und dann
+auf **Änderungen speichern**. **Zu meinen Farben hinzufügen** merkt sich die aktuelle Farbe für
+deine anderen Inhaltstypen; bei einer Farbe aus **Meine Farben** entfernt derselbe Knopf sie
+wieder. **Meine Farben** speichert VS Code für dich, nicht im Kurs.
 
 #### Kursgruppen anlegen
 

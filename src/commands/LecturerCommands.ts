@@ -11,6 +11,8 @@ import { CourseContentWebviewFactory } from '../ui/webviews/content/CourseConten
 import { OrganizationWebviewProvider } from '../ui/webviews/OrganizationWebviewProvider';
 import { CourseFamilyWebviewProvider } from '../ui/webviews/CourseFamilyWebviewProvider';
 import { CourseContentTypeWebviewProvider } from '../ui/webviews/CourseContentTypeWebviewProvider';
+import { pickContentTypeColor } from '../ui/contentTypeColorPick';
+import { DEFAULT_CONTENT_TYPE_COLOR, findPresetColor, presetColorLabel, saveCustomColor } from '../utils/contentTypeColors';
 import { CourseGroupWebviewProvider } from '../ui/webviews/CourseGroupWebviewProvider';
 import { CourseMemberWebviewProvider } from '../ui/webviews/CourseMemberWebviewProvider';
 import { CourseMemberImportWebviewProvider } from '../ui/webviews/CourseMemberImportWebviewProvider';
@@ -2570,11 +2572,16 @@ export class LecturerCommands {
 
     const slug = deriveSlug(title);
 
-    const color = await vscode.window.showInputBox({
-      prompt: say('Enter color (optional)', 'Farbe eingeben (optional)'),
-      placeHolder: say('e.g., #FF5733, blue, rgb(255,87,51)', 'z. B. #FF5733, blue, rgb(255,87,51)'),
-      value: 'green'
+    // A palette to pick from instead of a bare text prompt (issues#154).
+    // Backing out keeps the default, as the old prompt did: the confirmation
+    // below still shows the color and can cancel.
+    const picked = await pickContentTypeColor(this.context.globalState, {
+      title: say(`Color for "${title}"`, `Farbe für „${title}“`),
+      initial: DEFAULT_CONTENT_TYPE_COLOR
     });
+    const color = picked?.color ?? DEFAULT_CONTENT_TYPE_COLOR;
+    const preset = findPresetColor(color);
+    const colorLabel = preset ? `${presetColorLabel(preset)} (${color})` : color;
 
     // Spell out what is about to be created. A lecturer in issues#387 named a
     // type "Unit 1" believing they had created a unit, and only found out when
@@ -2582,7 +2589,7 @@ export class LecturerCommands {
     const proceed = await notify.confirm(
       say(`Create content type "${title}"?`, `Inhaltstyp „${title}“ anlegen?`),
       say('Create', 'Anlegen'),
-      say(`Kind: ${kindLabel}\nSlug: ${slug}\nColor: ${color || 'green'}\n\n`, `Art: ${kindLabel}\nSlug: ${slug}\nFarbe: ${color || 'green'}\n\n`)
+      say(`Kind: ${kindLabel}\nSlug: ${slug}\nColor: ${colorLabel}\n\n`, `Art: ${kindLabel}\nSlug: ${slug}\nFarbe: ${colorLabel}\n\n`)
       + say(`This adds a type you can assign to course content. It does not create any content.`, `Damit entsteht ein Typ, den du Kursinhalten zuweisen kannst. Es wird kein Inhalt angelegt.`)
     );
 
@@ -2594,10 +2601,13 @@ export class LecturerCommands {
       await this.apiService.createCourseContentType({
         slug,
         title,
-        color: color || 'green',
+        color,
         course_id: item.course.id,
         course_content_kind_id: selectedKind.kindData.id
       });
+      if (picked?.isNew) {
+        await saveCustomColor(this.context.globalState, color);
+      }
 
       // Clear cache and refresh
       this.treeDataProvider.refreshNode(item);
@@ -2617,17 +2627,20 @@ export class LecturerCommands {
       return;
     }
 
-    const color = await vscode.window.showInputBox({
-      prompt: say('Enter new color', 'Neue Farbe eingeben'),
-      value: item.contentType.color
+    const picked = await pickContentTypeColor(this.context.globalState, {
+      title: say(`Color for "${title}"`, `Farbe für „${title}“`),
+      current: item.contentType.color
     });
 
     try {
       await this.apiService.updateCourseContentType(item.contentType.id, {
         title,
-        color: color || item.contentType.color
+        color: picked?.color || item.contentType.color
       });
-      
+      if (picked?.isNew) {
+        await saveCustomColor(this.context.globalState, picked.color);
+      }
+
       // Refresh parent folder
       const parent = new CourseFolderTreeItem('contentTypes', item.course, item.courseFamily, item.organization);
       this.treeDataProvider.refreshNode(parent);
