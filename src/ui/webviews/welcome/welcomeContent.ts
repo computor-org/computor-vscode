@@ -497,12 +497,11 @@ function renderCourses(model: WelcomeModel, say: Say): string {
 
 /** Where the other courses went, and the two ways back to them (computor-org/issues#623). */
 function renderSwitchCourse(model: WelcomeModel, say: Say): string {
-  const course = `<strong>${escapeHtml(model.launch?.title ?? '')}</strong>`;
   const view = namer(model)('computor-student');
   const swap = action('arrow-swap', namer(model)('computor.student.selectCourse'));
   return `<p>${say(
-    `The Student view shows one course at a time, now ${course}. To work on another, click the course name in the status bar at the bottom left, or ${swap} at the top of <strong>${view}</strong>.`,
-    `Die Student-Ansicht zeigt jeweils einen Kurs, gerade ${course}. Für einen anderen klicke unten links in der Statusleiste auf den Kursnamen oder oben in <strong>${view}</strong> auf ${swap}.`)}</p>`;
+    `The Student view shows one course at a time. To work on another, click the course name in the status bar at the bottom left, or ${swap} at the top of <strong>${view}</strong>.`,
+    `Die Student-Ansicht zeigt jeweils einen Kurs. Für einen anderen klicke unten links in der Statusleiste auf den Kursnamen oder oben in <strong>${view}</strong> auf ${swap}.`)}</p>`;
 }
 
 /** A row action as the tree shows it: its icon, then its tooltip text. */

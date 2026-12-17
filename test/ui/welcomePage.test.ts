@@ -469,7 +469,7 @@ describe('welcome page content', () => {
     it('in a launched workspace, says the view shows one course and how to switch, with a button', () => {
       const html = renderWelcomeBody(model({ courses: twoCourses, launch: { title: 'Programming in Physics' } }));
 
-      expect(html).to.contain('The Student view shows one course at a time, now <strong>Programming in Physics</strong>.');
+      expect(html).to.contain('The Student view shows one course at a time. To work on another,');
       expect(html).to.contain('click the course name in the status bar at the bottom left');
       expect(html).to.contain(`${codicon('arrow-swap')}<em>Switch Course</em>`);
       expect(html).to.contain('at the top of <strong>Computor Student</strong>');
@@ -482,7 +482,7 @@ describe('welcome page content', () => {
         language: 'de', workbenchLanguage: 'de', courses: twoCourses, launch: { title: 'Programmieren in der Physik' }
       }));
 
-      expect(html).to.contain('Die Student-Ansicht zeigt jeweils einen Kurs, gerade <strong>Programmieren in der Physik</strong>.');
+      expect(html).to.contain('Die Student-Ansicht zeigt jeweils einen Kurs. Für einen anderen');
       expect(html).to.contain(`${codicon('arrow-swap')}<em>Kurs wechseln</em>`);
       expect(html).to.contain('oben in <strong>Computor Studierende</strong>');
       expect(html).to.contain('>Kurs wechseln</button>');
