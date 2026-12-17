@@ -40,6 +40,25 @@
     return el(tag, props, children);
   }
 
+  // When the comment was written, and an "Edited" badge with the edit time
+  // on hover if it was changed since.
+  function renderWhen(comment) {
+    const children = [
+      createElement('span', { textContent: formatDate(comment.created_at || comment.updated_at) })
+    ];
+    if (isEdited(comment)) {
+      const editedAt = formatDate(comment.updated_at);
+      children.push(
+        createElement('span', {
+          className: 'badge xs badge-muted comment-edited',
+          textContent: say('Edited', 'Bearbeitet'),
+          attributes: { title: say(`Last edited on ${editedAt}`, `Zuletzt bearbeitet am ${editedAt}`) }
+        })
+      );
+    }
+    return createElement('span', { className: 'comment-meta-when', children });
+  }
+
   function renderComments(container) {
     container.innerHTML = '';
 
@@ -74,7 +93,7 @@
     }
 
     // By when a comment was written, so an edit neither moves it nor changes
-    // its time; the edit gets an "Edited on <time>" label (computor-org/issues#503).
+    // its time; the edit is an "Edited" badge (computor-org/issues#503).
     state.comments
       .slice()
       .sort(compareWritten)
@@ -90,7 +109,7 @@
             className: 'comment-meta',
             children: [
               createElement('span', { textContent: authorName }),
-              createElement('span', { textContent: formatDate(comment.created_at || comment.updated_at) })
+              renderWhen(comment)
             ]
           })
         );
@@ -131,17 +150,6 @@
         });
 
         actions.appendChild(deleteBtn);
-
-        // At the end of the actions row, so an edit adds no line to the card.
-        if (isEdited(comment)) {
-          const editedAt = formatDate(comment.updated_at);
-          actions.appendChild(
-            createElement('span', {
-              className: 'comment-edited',
-              textContent: say(`Edited on ${editedAt}`, `Bearbeitet am ${editedAt}`)
-            })
-          );
-        }
         card.appendChild(actions);
 
         container.appendChild(card);

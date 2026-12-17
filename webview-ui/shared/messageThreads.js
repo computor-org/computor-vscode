@@ -52,7 +52,8 @@
    * A row's time is when it was written (created_at). It used to show
    * updated_at, so an edited message took the edit time and could read as
    * newer than the reply that answers it (computor-org/issues#503). The edit
-   * is an "Edited on <time>" label on the message instead.
+   * is an "Edited" badge beside the send time instead, with the edit time
+   * on hover.
    *
    * A deleted message also moves updated_at, but it is shown as deleted, not
    * as edited.

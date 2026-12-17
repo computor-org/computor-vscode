@@ -154,6 +154,11 @@ body {
   white-space: nowrap;
 }
 
+/* The "Edited" badge; the edit time is its tooltip. */
+.message-edited {
+  cursor: help;
+}
+
 .message-title {
   font-size: var(--font-size);
   font-weight: 600;
@@ -204,17 +209,7 @@ body {
 
 .message-actions {
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
-}
-
-/* "Edited on <time>", pushed to the end of the actions row. */
-.message-edited {
-  margin-left: auto;
-  align-self: center;
-  font-size: var(--font-size-xs);
-  font-style: italic;
-  color: var(--c-fg-muted);
 }
 
 .empty-state,

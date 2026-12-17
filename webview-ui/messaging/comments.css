@@ -37,6 +37,17 @@
   color: var(--c-fg-muted);
 }
 
+.comment-meta-when {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+}
+
+/* The "Edited" badge; the edit time is its tooltip. */
+.comment-edited {
+  cursor: help;
+}
+
 .comment-body {
   font-size: 13px;
   line-height: 1.5;
@@ -44,17 +55,7 @@
 
 .comment-actions {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--sp-2);
-}
-
-/* "Edited on <time>", pushed to the end of the actions row. */
-.comment-edited {
-  margin-left: auto;
-  align-self: center;
-  font-size: var(--font-size-xs);
-  font-style: italic;
-  color: var(--c-fg-muted);
 }
 
 .empty-state,

@@ -379,12 +379,21 @@
 
     // The send time, not the edit time: the list is ordered by when messages
     // were written, and a row dated by its last edit read as newer than the
-    // reply below it (computor-org/issues#503). An edit is labelled with its
-    // own time under the message (see below), so neither time is mistaken
-    // for the other.
+    // reply below it (computor-org/issues#503). An edit is an "Edited" badge
+    // beside it, with the edit time on hover.
     metaRight.appendChild(
       createElement('span', { textContent: formatDate(message.created_at || message.updated_at), className: 'message-meta-date' })
     );
+    if (isEdited(message)) {
+      const editedAt = formatDate(message.updated_at);
+      metaRight.appendChild(
+        createElement('span', {
+          className: 'badge xs badge-muted message-edited',
+          textContent: say('Edited', 'Bearbeitet'),
+          attributes: { title: say(`Last edited on ${editedAt}`, `Zuletzt bearbeitet am ${editedAt}`) }
+        })
+      );
+    }
 
     meta.appendChild(metaLeft);
     meta.appendChild(metaRight);
@@ -458,16 +467,6 @@
       card.appendChild(title);
     }
     card.appendChild(body);
-    // At the end of the actions row, so an edit adds no line to the card.
-    if (isEdited(message)) {
-      const editedAt = formatDate(message.updated_at);
-      actions.appendChild(
-        createElement('span', {
-          className: 'message-edited',
-          textContent: say(`Edited on ${editedAt}`, `Bearbeitet am ${editedAt}`)
-        })
-      );
-    }
     if (actions.childNodes.length > 0) {
       card.appendChild(actions);
     }
