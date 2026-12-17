@@ -91,6 +91,28 @@ export function statusLabel(status: string): string {
     return say(english, german[status.toLowerCase()] ?? english);
 }
 
+/**
+ * What the view leaves out while it shows a single course: a launched
+ * workspace, or a course chosen with Switch Course (computor-org/issues#623).
+ * `shown` is false when that course is no longer available to the learner.
+ */
+export interface StudentCourseScope {
+    shown: boolean;
+    otherCourses: number;
+}
+
+/**
+ * The line above the tree that says the other courses are a switch away, so
+ * a learner does not take a one-course view for missing courses.
+ */
+export function courseScopeMessage(scope: StudentCourseScope | undefined): string | undefined {
+    if (!scope || scope.otherCourses < 1) return undefined;
+    const total = scope.otherCourses + 1;
+    const lead = scope.shown ? say(`Showing 1 of your ${total} courses. `, `Hier siehst du 1 von deinen ${total} Kursen. `) : '';
+    return lead + say('To switch, click ⇄ at the top of this view or the course name in the status bar.',
+        'Zum Wechseln klicke oben in dieser Ansicht auf ⇄ oder in der Statusleiste auf den Kursnamen.');
+}
+
 /** Git state of one course repo, threaded into item construction (issue #332). */
 interface AssignmentGitContext {
     repoRoot: string;
@@ -103,6 +125,10 @@ export class StudentCourseContentTreeProvider extends BaseTreeDataProvider<TreeI
     private apiService: ComputorApiService;
     private courseSelection: CourseSelectionService;
     private workspaceCourseId?: string;
+    private courseScope?: StudentCourseScope;
+    private readonly courseScopeEmitter = new vscode.EventEmitter<StudentCourseScope | undefined>();
+    /** Fires when the view starts or stops leaving courses out, or their number changes. */
+    readonly onDidChangeCourseScope = this.courseScopeEmitter.event;
     private readonly instructionOnlyCourses = new Set<string>();
     private readonly workspaceExpandedNodes = new Set<string>();
     private provisioning?: StudentRepositoryProvisioningService;
@@ -469,6 +495,18 @@ export class StudentCourseContentTreeProvider extends BaseTreeDataProvider<TreeI
         this.refresh();
     }
 
+    /** The courses the view currently leaves out, if it shows a single course. */
+    getCourseScope(): StudentCourseScope | undefined {
+        return this.courseScope;
+    }
+
+    private setCourseScope(scope: StudentCourseScope | undefined): void {
+        const before = this.courseScope;
+        if (before?.shown === scope?.shown && before?.otherCourses === scope?.otherCourses) return;
+        this.courseScope = scope;
+        this.courseScopeEmitter.fire(scope);
+    }
+
     refreshNode(element?: TreeItem): void {
         this.onDidChangeTreeDataEmitter.fire(element);
     }
@@ -621,11 +659,16 @@ export class StudentCourseContentTreeProvider extends BaseTreeDataProvider<TreeI
                 const courses = await this.apiService.getStudentCourses({ force: shouldForce });
                 if (!courses || courses.length === 0) {
                     console.log('[StudentTree] No courses available');
+                    this.setCourseScope(undefined);
                     return [new MessageItem(say('No courses available.', 'Keine Kurse verfügbar.'), 'warning')];
                 }
 
                 if (this.workspaceCourseId) {
                     const course = courses.find(candidate => candidate.id === this.workspaceCourseId);
+                    this.setCourseScope({
+                        shown: !!course,
+                        otherCourses: courses.filter(candidate => candidate.id !== this.workspaceCourseId).length
+                    });
                     if (!course) return [new MessageItem(say('This course is no longer available.', 'Dieser Kurs ist nicht mehr verfügbar.'), 'warning')];
                     this.subscribeToCourseChannels([course.id]);
                     const item = await this.buildCourseRootItem(course, shouldForce);
@@ -637,6 +680,9 @@ export class StudentCourseContentTreeProvider extends BaseTreeDataProvider<TreeI
                 if (this.contentKinds.length === 0) {
                     this.contentKinds = await this.apiService.getCourseContentKinds() || [];
                 }
+
+                // Every course is listed, so nothing is left out.
+                this.setCourseScope(undefined);
 
                 // Contents are fetched only for the course the learner opens.
                 this.orgGrouping.clear();

@@ -182,6 +182,9 @@ export class WelcomeWebviewProvider extends BaseWebviewProvider {
       case 'reportProblem':
         await vscode.commands.executeCommand('computor.reportProblem');
         return;
+      case 'switchCourse':
+        await vscode.commands.executeCommand('computor.student.selectCourse');
+        return;
       case 'showOnStartup':
         await this.context.globalState.update(showOnStartupKey, intent.value);
         if (this.model) this.model.showOnStartup = intent.value;

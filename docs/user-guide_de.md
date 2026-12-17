@@ -15,9 +15,12 @@ Student-Ansicht unmittelbar diesen Kurs und dessen Begrüßung oder die Anleitun
 zur ersten freigegebenen Übung an. Das gilt auch für einen bereits laufenden
 Arbeitsbereich, der dabei zu dem Kurs wechselt, aus dem heraus du ihn geöffnet hast. Solange du nur
 eine Anleitung liest, wird kein Repository heruntergeladen; klappe eine Übung erst auf, wenn du mit der
-Arbeit beginnen willst. Um zu einem anderen Kurs zu wechseln, in dem du angemeldet
-bist, klickst du in der Statusleiste auf den Kursnamen oder führst **Computor
-Studierende: Kurs wechseln** aus.
+Arbeit beginnen willst. Die Student-Ansicht zeigt dann nur diesen Kurs; bist du
+in weiteren angemeldet, steht über dem Baum, wie viele Kurse du hast (*Hier
+siehst du 1 von deinen 3 Kursen*). Um zu einem anderen Kurs zu wechseln, klickst du in
+der Statusleiste auf den Kursnamen, oben in der Student-Ansicht oder im
+Rechtsklickmenü der Kurszeile auf das Symbol ⇄ **Kurs wechseln** oder führst
+**Computor Studierende: Kurs wechseln** aus.
 
 ## Inhaltsverzeichnis
 

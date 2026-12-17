@@ -19,6 +19,7 @@ export class StatusBarService implements vscode.Disposable {
             vscode.StatusBarAlignment.Left,
             100
         );
+        this.courseItem.name = say('Computor Course', 'Computor-Kurs');
         this.courseItem.command = 'computor.student.selectCourse';
         this.courseItem.show();
     }
@@ -40,7 +41,11 @@ export class StatusBarService implements vscode.Disposable {
     updateCourse(courseName: string): void {
         this.shown = { courseName };
         this.courseItem.text = `$(book) ${courseName}`;
-        this.courseItem.tooltip = say('Click to switch course', 'Klicken, um den Kurs zu wechseln');
+        // Clicking the course name is how to reach the other courses, so the
+        // tooltip says so rather than leaving it to be found (computor-org/issues#623).
+        this.courseItem.tooltip = say(
+            `${courseName}: the course shown in the Student view. Click to switch to another course.`,
+            `${courseName}: der Kurs, den die Student-Ansicht zeigt. Klicke, um zu einem anderen Kurs zu wechseln.`);
         this.courseItem.backgroundColor = undefined;
     }
 
@@ -53,6 +58,7 @@ export class StatusBarService implements vscode.Disposable {
 
     /** Say the same again in the current language. */
     refreshLanguage(): void {
+        this.courseItem.name = say('Computor Course', 'Computor-Kurs');
         if (!this.shown) return;
         if (this.shown.courseName !== undefined) this.updateCourse(this.shown.courseName);
         else this.clearCourse();
