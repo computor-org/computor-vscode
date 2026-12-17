@@ -13,11 +13,10 @@ When you open a hosted workspace from a course, the Student view opens that
 course directly and shows its welcome or first released exercise instructions.
 This also switches an already-running workspace to the course you launched.
 Reading instructions does not clone a repository; expand an exercise when you
-are ready to work. The Student view then shows only that course; if you are
-enrolled in others, a line above the tree says how many (*Showing 1 of your 3
-courses*). To choose a different course, click the course name in the status
-bar, the ⇄ **Switch Course** icon at the top of the Student view or on the
-course row's right-click menu, or run **Computor Student: Switch Course**.
+are ready to work. The Student view then shows only that course. To choose a
+different course, click the course name in the status bar, the ⇄ **Switch
+Course** icon at the top of the Student view or on the course row's right-click
+menu, or run **Computor Student: Switch Course**.
 
 ## Table of Contents
 

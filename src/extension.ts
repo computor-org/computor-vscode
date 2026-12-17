@@ -61,7 +61,7 @@ import { SettingsCommands } from './commands/SettingsCommands';
 import { LogoutCommands } from './commands/LogoutCommands';
 import { UserProfileWebviewProvider } from './ui/webviews/UserProfileWebviewProvider';
 
-import { courseScopeMessage, StudentCourseContentTreeProvider } from './ui/tree/student/StudentCourseContentTreeProvider';
+import { StudentCourseContentTreeProvider } from './ui/tree/student/StudentCourseContentTreeProvider';
 import { StudentRepositoryManager } from './services/StudentRepositoryManager';
 import { StudentRepositoryProvisioningService } from './services/StudentRepositoryProvisioningService';
 import { CourseSelectionService } from './services/CourseSelectionService';
@@ -1060,19 +1060,13 @@ class UnifiedController {
       const after = readingPreviewGeneration();
       if (item && after !== undefined && after !== before) shownDescription = { item, generation: after };
     };
-    // A view of one course says how many others there are and how to switch
-    // to them; the switch icon shows only when there is somewhere to go
+    // The Switch Course icon shows while the view leaves other courses out
     // (computor-org/issues#623).
-    let studentView: vscode.TreeView<unknown> | undefined;
-    const showCourseScope = () => {
-      const scope = tree.getCourseScope();
-      if (studentView) studentView.message = courseScopeMessage(scope);
-      void vscode.commands.executeCommand('setContext', 'computor.student.canSwitchCourse', (scope?.otherCourses ?? 0) > 0);
-    };
-    this.disposables.push(tree.onDidChangeCourseScope(showCourseScope));
+    this.disposables.push(tree.onDidChangeOtherCourseCount(others => {
+      void vscode.commands.executeCommand('setContext', 'computor.student.canSwitchCourse', others > 0);
+    }));
     this.disposables.push(onDidChangeUiLanguage(() => {
       tree.refresh();
-      showCourseScope();
       statusBar.refreshLanguage();
       void courseSelectionService.refreshLanguage().catch(err => console.warn('Course title could not be refreshed:', err));
       const shown = shownDescription;
@@ -1083,7 +1077,7 @@ class UnifiedController {
     }));
     this.disposables.push(vscode.commands.registerCommand(PREVIEW_STUDENT_DESCRIPTION_COMMAND,
       (item) => showDescription(item, true)));
-    studentView = registerTreeView('computor.student.courses', {
+    registerTreeView('computor.student.courses', {
       provider: tree,
       options: { showCollapseAll: true },
       onExpand: (event) => {
@@ -1118,7 +1112,6 @@ class UnifiedController {
         }
       }
     }, this.disposables);
-    showCourseScope();
 
     // A hosted course launch reads instructions first; openCourse sets up the
     // launched course's repository in the background after that. Unrelated

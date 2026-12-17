@@ -19,14 +19,13 @@ Lehrenden fest; du selbst kannst sie nicht ändern.
 ## Kurs wechseln
 
 Ein Arbeitsbereich, der für einen Kurs gestartet wurde, zeigt nur diesen Kurs.
-Bist du in mehreren Kursen angemeldet, steht das in einer Zeile über dem Baum,
-etwa *Hier siehst du 1 von deinen 3 Kursen*. Für einen anderen Kurs
+Bist du in mehreren Kursen angemeldet, wechselst du so zu einem anderen:
 
-- klickst du unten links in der **Statusleiste** auf den Kursnamen oder
-- wählst oben in der Ansicht **⇄ Kurs wechseln** (das Symbol erscheint, wenn du
+- klicke unten links in der **Statusleiste** auf den Kursnamen oder
+- wähle oben in der Ansicht **⇄ Kurs wechseln** (das Symbol erscheint, wenn du
   auf die Ansicht zeigst) oder im Rechtsklickmenü der Kurszeile
 
-und wählst den Kurs aus der Liste. Der Wechsel ändert nur, was die Ansicht
+und wähle den Kurs aus der Liste. Der Wechsel ändert nur, was die Ansicht
 zeigt; die Dateien des anderen Kurses bleiben, wie sie sind.
 
 ## Deine Arbeit liegt in einem einzigen Repository

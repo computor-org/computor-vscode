@@ -18,8 +18,7 @@ change it.
 ## Switching courses
 
 A workspace started for a course shows only that course. If you are enrolled in
-more than one, a line above the tree says so, for example *Showing 1 of your 3
-courses*. To work on another one:
+more than one, you can work on another one:
 
 - click the course name in the **status bar** at the bottom left, or
 - choose **⇄ Switch Course** at the top of the view (it appears when you point

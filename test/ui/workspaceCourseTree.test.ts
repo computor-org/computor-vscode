@@ -2,12 +2,7 @@ import { expect } from 'chai';
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
-import {
-  courseScopeMessage,
-  StudentCourseContentTreeProvider,
-  StudentCourseScope
-} from '../../src/ui/tree/student/StudentCourseContentTreeProvider';
-import { setUiProfileLanguage } from '../../src/utils/uiLanguage';
+import { StudentCourseContentTreeProvider } from '../../src/ui/tree/student/StudentCourseContentTreeProvider';
 
 describe('workspace course tree', () => {
   function fixture() {
@@ -88,26 +83,16 @@ describe('workspace course tree', () => {
     expect(requested).to.deep.equal([]);
   });
 
-  // computor-org/issues#623: a one-course view must not look like missing courses.
-  describe('says which courses it leaves out', () => {
+  // computor-org/issues#623: the Switch Course icon shows while other courses are left out.
+  describe('counts the courses it leaves out', () => {
     function watched() {
       const built = fixture();
-      const fired: Array<StudentCourseScope | undefined> = [];
-      built.tree.onDidChangeCourseScope(scope => fired.push(scope));
+      const fired: number[] = [];
+      built.tree.onDidChangeOtherCourseCount(count => fired.push(count));
       return { ...built, fired };
     }
 
-    it('counts the other courses while it shows one', async () => {
-      const { tree, fired } = watched();
-      tree.setWorkspaceCourse('launch');
-      await tree.getChildren();
-      expect(tree.getCourseScope()).to.deep.equal({ shown: true, otherCourses: 1 });
-      expect(fired).to.deep.equal([{ shown: true, otherCourses: 1 }]);
-      expect(courseScopeMessage(tree.getCourseScope())).to.equal(
-        'Showing 1 of your 2 courses. To switch, click ⇄ at the top of this view or the course name in the status bar.');
-    });
-
-    it('tells only once per change, not on every refresh', async () => {
+    it('counts the other courses while it shows one, and tells only when the count changes', async () => {
       const { tree, fired } = watched();
       tree.setWorkspaceCourse('launch');
       await tree.getChildren();
@@ -115,44 +100,29 @@ describe('workspace course tree', () => {
       await tree.getChildren();
       tree.setWorkspaceCourse('other');
       await tree.getChildren();
-      expect(fired).to.deep.equal([{ shown: true, otherCourses: 1 }]);
+      expect(tree.getOtherCourseCount()).to.equal(1);
+      expect(fired).to.deep.equal([1]);
     });
 
-    it('still points to the others when the chosen course is gone', async () => {
+    it('still counts the others when the chosen course is gone', async () => {
       const { tree, courses } = watched();
       tree.setWorkspaceCourse('launch');
       courses.splice(0, 1);
       await tree.getChildren();
-      expect(tree.getCourseScope()).to.deep.equal({ shown: false, otherCourses: 1 });
-      expect(courseScopeMessage(tree.getCourseScope())).to.equal(
-        'To switch, click ⇄ at the top of this view or the course name in the status bar.');
+      expect(tree.getOtherCourseCount()).to.equal(1);
     });
 
-    it('says nothing for a learner with a single course', async () => {
-      const { tree, courses } = watched();
-      courses.splice(1, 1);
-      tree.setWorkspaceCourse('launch');
-      await tree.getChildren();
-      expect(tree.getCourseScope()).to.deep.equal({ shown: true, otherCourses: 0 });
-      expect(courseScopeMessage(tree.getCourseScope())).to.equal(undefined);
-    });
+    it('counts none for a learner with a single course, or while every course is listed', async () => {
+      const single = watched();
+      single.courses.splice(1, 1);
+      single.tree.setWorkspaceCourse('launch');
+      await single.tree.getChildren();
+      expect(single.tree.getOtherCourseCount()).to.equal(0);
 
-    it('says it in German for a German reader', () => {
-      setUiProfileLanguage('de');
-      try {
-        expect(courseScopeMessage({ shown: true, otherCourses: 2 })).to.equal(
-          'Hier siehst du 1 von deinen 3 Kursen. Zum Wechseln klicke oben in dieser Ansicht auf ⇄ oder in der Statusleiste auf den Kursnamen.');
-      } finally {
-        setUiProfileLanguage(undefined);
-      }
-    });
-
-    it('says nothing while every course is listed', async () => {
-      const { tree, fired } = watched();
-      await tree.getChildren();
-      expect(tree.getCourseScope()).to.equal(undefined);
-      expect(fired).to.deep.equal([]);
-      expect(courseScopeMessage(undefined)).to.equal(undefined);
+      const all = watched();
+      await all.tree.getChildren();
+      expect(all.tree.getOtherCourseCount()).to.equal(0);
+      expect([...single.fired, ...all.fired]).to.deep.equal([]);
     });
   });
 });
