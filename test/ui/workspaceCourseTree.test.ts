@@ -1,5 +1,7 @@
 import { expect } from 'chai';
 import * as vscode from 'vscode';
+import * as fs from 'fs';
+import * as path from 'path';
 import { StudentCourseContentTreeProvider } from '../../src/ui/tree/student/StudentCourseContentTreeProvider';
 
 describe('workspace course tree', () => {
@@ -79,5 +81,72 @@ describe('workspace course tree', () => {
     const roots = await tree.getChildren();
     expect(roots.map(item => item.id)).to.deep.equal(['org-org']);
     expect(requested).to.deep.equal([]);
+  });
+
+  // computor-org/issues#623: the Switch Course icon shows while other courses are left out.
+  describe('counts the courses it leaves out', () => {
+    function watched() {
+      const built = fixture();
+      const fired: number[] = [];
+      built.tree.onDidChangeOtherCourseCount(count => fired.push(count));
+      return { ...built, fired };
+    }
+
+    it('counts the other courses while it shows one, and tells only when the count changes', async () => {
+      const { tree, fired } = watched();
+      tree.setWorkspaceCourse('launch');
+      await tree.getChildren();
+      tree.refresh();
+      await tree.getChildren();
+      tree.setWorkspaceCourse('other');
+      await tree.getChildren();
+      expect(tree.getOtherCourseCount()).to.equal(1);
+      expect(fired).to.deep.equal([1]);
+    });
+
+    it('still counts the others when the chosen course is gone', async () => {
+      const { tree, courses } = watched();
+      tree.setWorkspaceCourse('launch');
+      courses.splice(0, 1);
+      await tree.getChildren();
+      expect(tree.getOtherCourseCount()).to.equal(1);
+    });
+
+    it('counts none for a learner with a single course, or while every course is listed', async () => {
+      const single = watched();
+      single.courses.splice(1, 1);
+      single.tree.setWorkspaceCourse('launch');
+      await single.tree.getChildren();
+      expect(single.tree.getOtherCourseCount()).to.equal(0);
+
+      const all = watched();
+      await all.tree.getChildren();
+      expect(all.tree.getOtherCourseCount()).to.equal(0);
+      expect([...single.fired, ...all.fired]).to.deep.equal([]);
+    });
+  });
+});
+
+describe('Switch Course contributions (computor-org/issues#623)', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8'));
+  const switchCourse = 'computor.student.selectCourse';
+
+  it('has an icon, for the Student view title bar', () => {
+    const command = pkg.contributes.commands.find((c: { command: string }) => c.command === switchCourse);
+    expect(command.icon).to.equal('$(arrow-swap)');
+  });
+
+  it('sits at the top of the Student view while it shows one of several courses', () => {
+    const entry = pkg.contributes.menus['view/title'].find((m: { command: string }) => m.command === switchCourse);
+    expect(entry.when).to.equal('view == computor.student.courses && computor.student.canSwitchCourse');
+    expect(entry.group).to.match(/^navigation@/);
+  });
+
+  it('is on the course row\'s context menu, but not inline', () => {
+    const entries = pkg.contributes.menus['view/item/context'].filter((m: { command: string }) => m.command === switchCourse);
+    expect(entries).to.have.length(1);
+    expect(entries[0].when).to.contain('viewItem =~ /^studentCourseRoot(\\.|$)/');
+    expect(entries[0].when).to.contain('computor.student.canSwitchCourse');
+    expect(entries[0].group).to.not.match(/^inline/);
   });
 });

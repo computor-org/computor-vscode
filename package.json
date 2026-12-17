@@ -26,7 +26,8 @@
       {
         "command": "computor.student.selectCourse",
         "title": "%command.student.selectCourse%",
-        "category": "%category.student%"
+        "category": "%category.student%",
+        "icon": "$(arrow-swap)"
       },
       {
         "command": "computor.openFile",
@@ -1807,6 +1808,11 @@
           "group": "navigation@1"
         },
         {
+          "command": "computor.student.selectCourse",
+          "when": "view == computor.student.courses && computor.student.canSwitchCourse",
+          "group": "navigation@2"
+        },
+        {
           "command": "computor.user.profile",
           "when": "view == computor.tutor.courses",
           "group": "navigation@0"
@@ -2892,6 +2898,11 @@
           "command": "computor.student.help",
           "when": "view == computor.student.courses && viewItem =~ /^studentCourseRoot(\\.|$)/",
           "group": "3_help@1"
+        },
+        {
+          "command": "computor.student.selectCourse",
+          "when": "view == computor.student.courses && viewItem =~ /^studentCourseRoot(\\.|$)/ && computor.student.canSwitchCourse",
+          "group": "4_course@1"
         },
         {
           "command": "computor.student.help",

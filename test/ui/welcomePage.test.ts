@@ -10,6 +10,7 @@ import {
   resolveWelcomeMessage,
   publicBackendUrl,
   WelcomeApi,
+  WelcomeCourse,
   WelcomeModel
 } from '../../src/ui/webviews/welcome/welcomeContent';
 import { isWelcomeShownOnStartup, WelcomeWebviewProvider } from '../../src/ui/webviews/WelcomeWebviewProvider';
@@ -458,6 +459,50 @@ describe('welcome page content', () => {
     expect(html).to.not.contain('lecturer and tutors');
   });
 
+  // computor-org/issues#623: the Student view shows one course; the page says how to reach the others.
+  describe('switching courses', () => {
+    const twoCourses: WelcomeCourse[] = [
+      { id: 'c1', title: 'Programming in Physics', roles: ['student'] },
+      { id: 'c2', title: 'Data Science', roles: ['student'] }
+    ];
+
+    it('in a launched workspace, says the view shows one course and how to switch, with a button', () => {
+      const html = renderWelcomeBody(model({ courses: twoCourses, launch: { title: 'Programming in Physics' } }));
+
+      expect(html).to.contain('The Student view shows one course at a time. To work on another,');
+      expect(html).to.contain('click the course name in the status bar at the bottom left');
+      expect(html).to.contain(`${codicon('arrow-swap')}<em>Switch Course</em>`);
+      expect(html).to.contain('at the top of <strong>Computor Student</strong>');
+      expect(html).to.contain('data-action="switchCourse"');
+      expect(html).to.contain('The view shows only this course; <em>Your courses</em> above says how to switch.');
+    });
+
+    it('in German, names the command as a German VS Code shows it', () => {
+      const html = renderWelcomeBody(model({
+        language: 'de', workbenchLanguage: 'de', courses: twoCourses, launch: { title: 'Programmieren in der Physik' }
+      }));
+
+      expect(html).to.contain('Die Student-Ansicht zeigt jeweils einen Kurs. Für einen anderen');
+      expect(html).to.contain(`${codicon('arrow-swap')}<em>Kurs wechseln</em>`);
+      expect(html).to.contain('oben in <strong>Computor Studierende</strong>');
+      expect(html).to.contain('>Kurs wechseln</button>');
+      expect(html).to.contain('wie du wechselst, steht oben unter <em>Deine Kurse</em>.');
+    });
+
+    it('says nothing about switching with a single student course, or while every course is listed', () => {
+      const tutoring: WelcomeCourse[] = [twoCourses[0]!, { id: 'c3', title: 'Tutorial', roles: ['tutor'] }];
+      for (const html of [
+        renderWelcomeBody(model({ launch: { title: 'Programming in Physics' } })),
+        renderWelcomeBody(model({ roles: ['student', 'tutor'], courses: tutoring, launch: { title: 'Programming in Physics' } })),
+        renderWelcomeBody(model({ courses: twoCourses }))
+      ]) {
+        expect(html).to.not.contain('data-action="switchCourse"');
+        expect(html).to.not.contain('one course at a time');
+        expect(html).to.not.contain('says how to switch');
+      }
+    });
+  });
+
   it('offers course help when the course is unknown, and a ticket only when signed in', () => {
     const html = renderWelcomeBody(model());
     expect(html).to.contain('to ask for help in this course.');
@@ -694,6 +739,18 @@ describe('resolveWelcomeMessage', () => {
     expect(resolveWelcomeMessage({ command: 'showOnStartup', data: { value: false } }, signedIn))
       .to.deep.equal({ kind: 'showOnStartup', value: false });
     expect(resolveWelcomeMessage({ command: 'showOnStartup', data: { value: 'no' } }, signedIn)).to.equal(undefined);
+  });
+
+  it('switches course only while the Student view shows one of several courses', () => {
+    const courses: WelcomeCourse[] = [
+      { id: 'c1', title: 'Programming in Physics', roles: ['student'] },
+      { id: 'c2', title: 'Data Science', roles: ['student'] }
+    ];
+    const launch = { title: 'Programming in Physics' };
+    expect(resolveWelcomeMessage({ command: 'switchCourse' }, model({ courses, launch }))).to.deep.equal({ kind: 'switchCourse' });
+    expect(resolveWelcomeMessage({ command: 'switchCourse' }, model({ courses }))).to.equal(undefined);
+    expect(resolveWelcomeMessage({ command: 'switchCourse' }, model({ launch }))).to.equal(undefined);
+    expect(resolveWelcomeMessage({ command: 'switchCourse' }, model({ courses, launch, signedIn: false }))).to.equal(undefined);
   });
 
   it('opens a support ticket only while signed in', () => {

@@ -28,6 +28,9 @@
     },
     reportProblem: function () {
       CW.post('reportProblem');
+    },
+    switchCourse: function () {
+      CW.post('switchCourse');
     }
   });
 
