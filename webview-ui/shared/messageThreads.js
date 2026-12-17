@@ -40,6 +40,34 @@
     return byTime !== 0 ? byTime : String(a.id).localeCompare(String(b.id));
   }
 
+  // The backend writes created_at and updated_at from the same now() on
+  // insert and moves updated_at only on an edit or a delete. The slack
+  // absorbs clock drift between the database and the app server.
+  const EDIT_SLACK_MS = 1000;
+
+  /**
+   * True when the author changed the message after sending it.
+   *
+   * A row's time is when it was written (created_at). It used to show
+   * updated_at, so an edited message took the edit time and could read as
+   * newer than the reply that answers it (computor-org/issues#503). The edit
+   * is an "Edited" marker beside the send time instead.
+   *
+   * A deleted message also moves updated_at, but it is shown as deleted, not
+   * as edited.
+   */
+  function isEdited(message) {
+    if (!message || message.is_deleted || !message.created_at || !message.updated_at) {
+      return false;
+    }
+    const created = Date.parse(message.created_at);
+    const updated = Date.parse(message.updated_at);
+    if (isNaN(created) || isNaN(updated)) {
+      return false;
+    }
+    return updated - created > EDIT_SLACK_MS;
+  }
+
   /**
    * Group a flat message list into reply trees.
    *
@@ -97,6 +125,7 @@
 
   return {
     compareWritten: compareWritten,
+    isEdited: isEdited,
     buildThreads: buildThreads,
     flattenThreads: flattenThreads
   };
