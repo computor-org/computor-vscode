@@ -31,27 +31,10 @@
 
 .comment-meta {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: var(--sp-1) var(--sp-2);
   font-size: var(--font-size-sm);
   color: var(--c-fg-muted);
-}
-
-.comment-meta-when {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--sp-1) var(--sp-2);
-  align-items: center;
-  margin-left: auto;
-}
-
-/* A time reads as one unit: in a narrow panel the edit label moves to its
-   own line rather than breaking inside a date. */
-.comment-meta-when > * {
-  white-space: nowrap;
 }
 
 .comment-body {
@@ -61,7 +44,17 @@
 
 .comment-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--sp-2);
+}
+
+/* "Edited on <time>", pushed to the end of the actions row. */
+.comment-edited {
+  margin-left: auto;
+  align-self: center;
+  font-size: var(--font-size-xs);
+  font-style: italic;
+  color: var(--c-fg-muted);
 }
 
 .empty-state,

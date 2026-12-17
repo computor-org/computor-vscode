@@ -149,12 +149,8 @@ body {
 
 .message-meta-date {
   font-size: var(--font-size-xs);
-}
-
-/* A time reads as one unit: in a narrow panel the edit label moves to its
-   own line rather than breaking inside a date. */
-.message-meta-date,
-.message-edited {
+  /* A time reads as one unit: in a narrow panel it moves to its own line
+     rather than breaking inside the date. */
   white-space: nowrap;
 }
 
@@ -208,7 +204,17 @@ body {
 
 .message-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+}
+
+/* "Edited on <time>", pushed to the end of the actions row. */
+.message-edited {
+  margin-left: auto;
+  align-self: center;
+  font-size: var(--font-size-xs);
+  font-style: italic;
+  color: var(--c-fg-muted);
 }
 
 .empty-state,

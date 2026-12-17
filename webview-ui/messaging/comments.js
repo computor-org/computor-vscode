@@ -40,24 +40,6 @@
     return el(tag, props, children);
   }
 
-  // When the comment was written, and "Edited on <time>" if it was changed
-  // since.
-  function renderWhen(comment) {
-    const children = [
-      createElement('span', { textContent: formatDate(comment.created_at || comment.updated_at) })
-    ];
-    if (isEdited(comment)) {
-      const editedAt = formatDate(comment.updated_at);
-      children.push(
-        createElement('span', {
-          className: 'badge xs badge-muted comment-edited',
-          textContent: say(`Edited on ${editedAt}`, `Bearbeitet am ${editedAt}`)
-        })
-      );
-    }
-    return createElement('span', { className: 'comment-meta-when', children });
-  }
-
   function renderComments(container) {
     container.innerHTML = '';
 
@@ -108,7 +90,7 @@
             className: 'comment-meta',
             children: [
               createElement('span', { textContent: authorName }),
-              renderWhen(comment)
+              createElement('span', { textContent: formatDate(comment.created_at || comment.updated_at) })
             ]
           })
         );
@@ -149,6 +131,17 @@
         });
 
         actions.appendChild(deleteBtn);
+
+        // At the end of the actions row, so an edit adds no line to the card.
+        if (isEdited(comment)) {
+          const editedAt = formatDate(comment.updated_at);
+          actions.appendChild(
+            createElement('span', {
+              className: 'comment-edited',
+              textContent: say(`Edited on ${editedAt}`, `Bearbeitet am ${editedAt}`)
+            })
+          );
+        }
         card.appendChild(actions);
 
         container.appendChild(card);
