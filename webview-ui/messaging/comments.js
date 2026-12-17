@@ -40,8 +40,8 @@
     return el(tag, props, children);
   }
 
-  // When the comment was written, and an "Edited" badge with the edit time
-  // on hover if it was changed since.
+  // When the comment was written, and "Edited on <time>" if it was changed
+  // since.
   function renderWhen(comment) {
     const children = [
       createElement('span', { textContent: formatDate(comment.created_at || comment.updated_at) })
@@ -51,8 +51,7 @@
       children.push(
         createElement('span', {
           className: 'badge xs badge-muted comment-edited',
-          textContent: say('Edited', 'Bearbeitet'),
-          attributes: { title: say(`Edited ${editedAt}`, `Bearbeitet am ${editedAt}`) }
+          textContent: say(`Edited on ${editedAt}`, `Bearbeitet am ${editedAt}`)
         })
       );
     }
@@ -93,7 +92,7 @@
     }
 
     // By when a comment was written, so an edit neither moves it nor changes
-    // its time; the edit is an "Edited" badge (computor-org/issues#503).
+    // its time; the edit gets an "Edited on <time>" label (computor-org/issues#503).
     state.comments
       .slice()
       .sort(compareWritten)

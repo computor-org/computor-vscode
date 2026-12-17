@@ -379,8 +379,9 @@
 
     // The send time, not the edit time: the list is ordered by when messages
     // were written, and a row dated by its last edit read as newer than the
-    // reply below it (computor-org/issues#503). An edit is a marker beside
-    // the send time, with the edit time on hover.
+    // reply below it (computor-org/issues#503). An edit gets its own label
+    // with the edit time beside the send time, so neither time is mistaken
+    // for the other.
     metaRight.appendChild(
       createElement('span', { textContent: formatDate(message.created_at || message.updated_at), className: 'message-meta-date' })
     );
@@ -389,8 +390,7 @@
       metaRight.appendChild(
         createElement('span', {
           className: 'badge xs badge-muted message-edited',
-          textContent: say('Edited', 'Bearbeitet'),
-          attributes: { title: say(`Edited ${editedAt}`, `Bearbeitet am ${editedAt}`) }
+          textContent: say(`Edited on ${editedAt}`, `Bearbeitet am ${editedAt}`)
         })
       );
     }
