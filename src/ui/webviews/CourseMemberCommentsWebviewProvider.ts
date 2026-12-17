@@ -73,7 +73,9 @@ export class CourseMemberCommentsWebviewProvider extends BaseWebviewProvider {
       title: say('Course Member Comments', 'Kommentare zum Kursmitglied'),
       bodyHtml: '<div id="app"></div>',
       cssFiles: ['shared/chat-shared.css', 'messaging/comments.css'],
-      scriptFiles: ['vendor/marked.min.js', 'messaging/comments.js'],
+      // messageThreads.js must precede comments.js, which reads its ordering
+      // and "edited" helpers at load time.
+      scriptFiles: ['vendor/marked.min.js', 'shared/messageThreads.js', 'messaging/comments.js'],
       initialState: data ?? { courseMemberId: '', title: say('Comments', 'Kommentare'), comments: [] }
     });
   }

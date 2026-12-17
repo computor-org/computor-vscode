@@ -1,7 +1,8 @@
 /*
- * Thread assembly and ordering for the messages view.
+ * Thread assembly and ordering for the messages view, plus the written-time
+ * order and "edited" test the course member comments view shares.
  *
- * Loaded after base.js and before messages.js; exposes
+ * Loaded after base.js and before messages.js / comments.js; exposes
  * `window.ComputorWebview.messageThreads`. Pure (no DOM, no shared state) so
  * it can be unit-tested via CommonJS.
  *

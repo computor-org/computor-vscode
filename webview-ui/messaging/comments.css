@@ -37,6 +37,12 @@
   color: var(--c-fg-muted);
 }
 
+.comment-meta-when {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+}
+
 .comment-body {
   font-size: 13px;
   line-height: 1.5;

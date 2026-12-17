@@ -2,6 +2,9 @@
   // Shared runtime (base.js). formatDateTime matches the old local
   // formatDate (toLocaleString, i.e. date + time).
   const { vscode, escapeHtml, formatDateTime: formatDate, el, createStore, say } = window.ComputorWebview;
+  // Shared with the messages view (shared/messageThreads.js): written-time
+  // order and the "edited" test.
+  const { compareWritten, isEdited } = window.ComputorWebview.messageThreads;
 
   const { state, setState } = createStore({
     courseMemberId: undefined,
@@ -37,6 +40,25 @@
     return el(tag, props, children);
   }
 
+  // When the comment was written, and an "Edited" badge with the edit time
+  // on hover if it was changed since.
+  function renderWhen(comment) {
+    const children = [
+      createElement('span', { textContent: formatDate(comment.created_at || comment.updated_at) })
+    ];
+    if (isEdited(comment)) {
+      const editedAt = formatDate(comment.updated_at);
+      children.push(
+        createElement('span', {
+          className: 'badge xs badge-muted comment-edited',
+          textContent: say('Edited', 'Bearbeitet'),
+          attributes: { title: say(`Edited ${editedAt}`, `Bearbeitet am ${editedAt}`) }
+        })
+      );
+    }
+    return createElement('span', { className: 'comment-meta-when', children });
+  }
+
   function renderComments(container) {
     container.innerHTML = '';
 
@@ -70,13 +92,11 @@
       return;
     }
 
+    // By when a comment was written, so an edit neither moves it nor changes
+    // its time; the edit is an "Edited" badge (computor-org/issues#503).
     state.comments
       .slice()
-      .sort((a, b) => {
-        const aTime = a.updated_at || a.created_at || '';
-        const bTime = b.updated_at || b.created_at || '';
-        return aTime.localeCompare(bTime);
-      })
+      .sort(compareWritten)
       .forEach((comment) => {
         const card = createElement('article', { className: 'comment-card' });
 
@@ -89,7 +109,7 @@
             className: 'comment-meta',
             children: [
               createElement('span', { textContent: authorName }),
-              createElement('span', { textContent: formatDate(comment.updated_at || comment.created_at) })
+              renderWhen(comment)
             ]
           })
         );
