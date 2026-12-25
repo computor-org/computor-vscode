@@ -125,6 +125,10 @@ export class StudentCourseContentTreeProvider extends BaseTreeDataProvider<TreeI
     private apiService: ComputorApiService;
     private courseSelection: CourseSelectionService;
     private workspaceCourseId?: string;
+    private otherCourseCount = 0;
+    private readonly otherCourseCountEmitter = new vscode.EventEmitter<number>();
+    /** Fires when the number of courses the view leaves out changes (computor-org/issues#623). */
+    readonly onDidChangeOtherCourseCount = this.otherCourseCountEmitter.event;
     private readonly instructionOnlyCourses = new Set<string>();
     private readonly workspaceExpandedNodes = new Set<string>();
     private provisioning?: StudentRepositoryProvisioningService;
@@ -495,6 +499,21 @@ export class StudentCourseContentTreeProvider extends BaseTreeDataProvider<TreeI
         this.refresh();
     }
 
+    /**
+     * How many of the learner's courses the view leaves out while it shows a
+     * single course (a launched workspace, or one chosen with Switch Course);
+     * 0 while every course is listed.
+     */
+    getOtherCourseCount(): number {
+        return this.otherCourseCount;
+    }
+
+    private setOtherCourseCount(count: number): void {
+        if (count === this.otherCourseCount) return;
+        this.otherCourseCount = count;
+        this.otherCourseCountEmitter.fire(count);
+    }
+
     refreshNode(element?: TreeItem): void {
         this.onDidChangeTreeDataEmitter.fire(element);
     }
@@ -647,11 +666,13 @@ export class StudentCourseContentTreeProvider extends BaseTreeDataProvider<TreeI
                 const courses = await this.apiService.getStudentCourses({ force: shouldForce });
                 if (!courses || courses.length === 0) {
                     console.log('[StudentTree] No courses available');
+                    this.setOtherCourseCount(0);
                     return [new MessageItem(say('No courses available.', 'Keine Kurse verfügbar.'), 'warning')];
                 }
 
                 if (this.workspaceCourseId) {
                     const course = courses.find(candidate => candidate.id === this.workspaceCourseId);
+                    this.setOtherCourseCount(courses.filter(candidate => candidate.id !== this.workspaceCourseId).length);
                     if (!course) return [new MessageItem(say('This course is no longer available.', 'Dieser Kurs ist nicht mehr verfügbar.'), 'warning')];
                     this.subscribeToCourseChannels([course.id]);
                     const item = await this.buildCourseRootItem(course, shouldForce);
@@ -663,6 +684,9 @@ export class StudentCourseContentTreeProvider extends BaseTreeDataProvider<TreeI
                 if (this.contentKinds.length === 0) {
                     this.contentKinds = await this.apiService.getCourseContentKinds() || [];
                 }
+
+                // Every course is listed, so nothing is left out.
+                this.setOtherCourseCount(0);
 
                 // Contents are fetched only for the course the learner opens.
                 this.orgGrouping.clear();

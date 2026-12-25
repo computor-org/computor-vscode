@@ -1060,6 +1060,11 @@ class UnifiedController {
       const after = readingPreviewGeneration();
       if (item && after !== undefined && after !== before) shownDescription = { item, generation: after };
     };
+    // The Switch Course icon shows while the view leaves other courses out
+    // (computor-org/issues#623).
+    this.disposables.push(tree.onDidChangeOtherCourseCount(others => {
+      void vscode.commands.executeCommand('setContext', 'computor.student.canSwitchCourse', others > 0);
+    }));
     this.disposables.push(onDidChangeUiLanguage(() => {
       tree.refresh();
       statusBar.refreshLanguage();

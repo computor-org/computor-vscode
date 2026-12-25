@@ -16,6 +16,18 @@ diese Seite beschreibt, gilt für alles, was darunter liegt.
 Mit einem Klick auf eine Zeile klappst du sie auf. Die Gliederung legen deine
 Lehrenden fest; du selbst kannst sie nicht ändern.
 
+## Kurs wechseln
+
+Ein Arbeitsbereich, der für einen Kurs gestartet wurde, zeigt nur diesen Kurs.
+Bist du in mehreren Kursen angemeldet, wechselst du so zu einem anderen:
+
+- klicke unten links in der **Statusleiste** auf den Kursnamen oder
+- wähle oben in der Ansicht **⇄ Kurs wechseln** (das Symbol erscheint, wenn du
+  auf die Ansicht zeigst) oder im Rechtsklickmenü der Kurszeile
+
+und wähle den Kurs aus der Liste. Der Wechsel ändert nur, was die Ansicht
+zeigt; die Dateien des anderen Kurses bleiben, wie sie sind.
+
 ## Deine Arbeit liegt in einem einzigen Repository
 
 Jede Aufgabe eines Kurses ist ein Ordner in einem **einzigen Repository**, das

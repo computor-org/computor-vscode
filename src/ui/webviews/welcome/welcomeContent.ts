@@ -74,6 +74,7 @@ export const workbenchNames = {
   'computor.showContentDescription': ['Show Description', 'Beschreibung anzeigen'],
   'computor-test-results': ['Results', 'Ergebnisse'],
   'computor.student.courses': ['Courses', 'Kurse'],
+  'computor.student.selectCourse': ['Switch Course', 'Kurs wechseln'],
   'computor.welcome': ['Welcome and Help', 'Willkommen und Hilfe'],
   'computor.changeRealmUrl': ['Change Backend URL', 'Backend-URL ändern'],
   'computor.login': ['Login', 'Anmelden'],
@@ -304,6 +305,7 @@ export type WelcomeIntent =
   | { kind: 'login' }
   | { kind: 'setBackend' }
   | { kind: 'reportProblem' }
+  | { kind: 'switchCourse' }
   | { kind: 'showOnStartup'; value: boolean };
 
 export function welcomeLinkUrl(key: unknown, model: WelcomeModel): string | undefined {
@@ -355,6 +357,8 @@ export function resolveWelcomeMessage(message: unknown, model: WelcomeModel): We
       return model.signedIn ? undefined : { kind: 'setBackend' };
     case 'reportProblem':
       return model.signedIn ? { kind: 'reportProblem' } : undefined;
+    case 'switchCourse':
+      return canSwitchCourse(model) ? { kind: 'switchCourse' } : undefined;
     case 'showOnStartup':
       return typeof data?.value === 'boolean' ? { kind: 'showOnStartup', value: data.value } : undefined;
     default:
@@ -374,6 +378,15 @@ function sayer(model: Pick<WelcomeModel, 'language'>): Say {
 /** Tutors and lecturers hold the student role too; their page opens on teaching (computor-org/issues#541). */
 function isStaff(model: Pick<WelcomeModel, 'roles'>): boolean {
   return model.roles.includes('tutor') || model.roles.includes('lecturer');
+}
+
+/**
+ * The Student view shows one course once a course is launched or picked, so
+ * a learner in more than one is told how to reach the others
+ * (computor-org/issues#623).
+ */
+function canSwitchCourse(model: Pick<WelcomeModel, 'signedIn' | 'launch' | 'courses'>): boolean {
+  return model.signedIn && !!model.launch && model.courses.filter(course => course.roles.includes('student')).length > 1;
 }
 
 function helpButton(page: string, label: string): string {
@@ -469,14 +482,26 @@ function renderCourses(model: WelcomeModel, say: Say): string {
   // again leads nowhere (computor-org/issues#527).
   const offered = model.launch ? model.roles.filter(role => role !== 'student') : model.roles;
   const roles = isStaff(model) ? [...offered.filter(role => role !== 'student'), ...offered.filter(role => role === 'student')] : offered;
-  const buttons = roles.map((role, index) => viewButton(role, index === 0, say)).join('');
+  const switching = canSwitchCourse(model);
+  const buttons = roles.map((role, index) => viewButton(role, index === 0, say)).join('')
+    + (switching ? `<button type="button" class="btn secondary" data-action="switchCourse">${say('Switch course', 'Kurs wechseln')}</button>` : '');
   const intro = model.courses.length === 1
     ? say('Welcome to your course!', 'Willkommen in deinem Kurs!')
     : model.courses.length > 1 ? say('Welcome to your courses!', 'Willkommen in deinen Kursen!') : '';
   return section('welcome-courses', title, `
     ${intro ? `<p>${intro}</p>` : ''}
     ${list}
+    ${switching ? renderSwitchCourse(model, say) : ''}
     ${buttons ? `<div class="actions">${buttons}</div>` : ''}`);
+}
+
+/** Where the other courses went, and the two ways back to them (computor-org/issues#623). */
+function renderSwitchCourse(model: WelcomeModel, say: Say): string {
+  const view = namer(model)('computor-student');
+  const swap = action('arrow-swap', namer(model)('computor.student.selectCourse'));
+  return `<p>${say(
+    `The Student view shows one course at a time. To work on another, click the course name in the status bar at the bottom left, or ${swap} at the top of <strong>${view}</strong>.`,
+    `Die Student-Ansicht zeigt jeweils einen Kurs. Für einen anderen klicke unten links in der Statusleiste auf den Kursnamen oder oben in <strong>${view}</strong> auf ${swap}.`)}</p>`;
 }
 
 /** A row action as the tree shows it: its icon, then its tooltip text. */
@@ -560,7 +585,9 @@ function renderTutorial(model: WelcomeModel, say: Say): string {
   const openCourse: [string, string] = model.launch
     ? [say('Your course is already open.', 'Dein Kurs ist schon geöffnet.'),
       say(`In the Student view on the left, <strong>${escapeHtml(model.launch.title)}</strong> is already expanded. Units group the material; assignments sit inside them.`,
-        `Links in der Student-Ansicht ist <strong>${escapeHtml(model.launch.title)}</strong> schon aufgeklappt. Einheiten gliedern den Stoff, und in ihnen liegen die Aufgaben.`)]
+        `Links in der Student-Ansicht ist <strong>${escapeHtml(model.launch.title)}</strong> schon aufgeklappt. Einheiten gliedern den Stoff, und in ihnen liegen die Aufgaben.`)
+        + (canSwitchCourse(model) ? say(' The view shows only this course; <em>Your courses</em> above says how to switch.',
+          ' Die Ansicht zeigt nur diesen Kurs; wie du wechselst, steht oben unter <em>Deine Kurse</em>.') : '')]
     : [say('Open your course.', 'Öffne deinen Kurs.'),
       say(`Under <strong>${n('computor.student.courses')}</strong>, click your course to expand it. If your university or department is listed first, expand it until you reach the course. Units group the material; assignments sit inside them.`,
         `Klicke unter <strong>${n('computor.student.courses')}</strong> auf deinen Kurs, um ihn aufzuklappen. Steht davor deine Universität oder dein Institut, klappe weiter auf, bis du beim Kurs bist. Einheiten gliedern den Stoff, und in ihnen liegen die Aufgaben.`)];

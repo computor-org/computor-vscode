@@ -15,6 +15,18 @@ Computor view, and most of what this page describes applies everywhere below it.
 Click a row to expand it. The structure comes from your lecturer; you cannot
 change it.
 
+## Switching courses
+
+A workspace started for a course shows only that course. If you are enrolled in
+more than one, you can work on another one:
+
+- click the course name in the **status bar** at the bottom left, or
+- choose **⇄ Switch Course** at the top of the view (it appears when you point
+  at the view), or on the course row's right-click menu,
+
+and pick the course from the list. Switching only changes what the view shows;
+the files of the other course stay as they are.
+
 ## Your work lives in one repository
 
 Every assignment of a course is a folder in a **single repository** that belongs
