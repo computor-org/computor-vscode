@@ -13,6 +13,7 @@ import {
 } from '../limitFormatting';
 import { hiddenBadge, isHidden } from '../visibility';
 import { IconGenerator } from '../../../utils/IconGenerator';
+import { assignmentBadge, ContentIconCorner } from '../../../utils/contentIconSvg';
 import { formatUiDateTime, say } from '../../../utils/uiLanguage';
 import { statusLabel } from '../student/StudentCourseContentTreeProvider';
 import { openFileCommand } from '../../editorLayout';
@@ -969,8 +970,7 @@ class TutorContentItem extends vscode.TreeItem {
     const unread = (this.content as any).unread_message_count ?? 0;
     const unreviewedCount = (this.content as any).unreviewed_count ?? 0;
     const hasUnreviewed = unreviewedCount > 0;
-    let badge: 'success' | 'success-submitted' | 'failure' | 'failure-submitted' | 'submitted' | 'none' = 'none';
-    let corner: 'corrected' | 'correction_necessary' | 'correction_possible' | 'none' = 'none';
+    let corner: ContentIconCorner = 'none';
     const submission: SubmissionGroupStudentList = this.content.submission_group!;
     const status = normalizeStatus((this.content as any)?.status) ?? normalizeStatus(submission?.status);
     const grading = submission?.grading;
@@ -978,21 +978,7 @@ class TutorContentItem extends vscode.TreeItem {
     else if (status === 'correction_necessary') corner = 'correction_necessary';
     else if (status === 'correction_possible' || status === 'improvement_possible') corner = 'correction_possible';
     const result = this.content.result?.result as number | undefined;
-    const submitted = this.content.submitted;
-
-    if (typeof result === 'number') {
-        // Has test result
-        if (result === 1) {
-            // Test passed
-            badge = submitted === true ? 'success-submitted' : 'success';
-        } else {
-            // Test failed
-            badge = submitted === true ? 'failure-submitted' : 'failure';
-        }
-    } else if (submitted === true) {
-        // Submitted but not tested yet
-        badge = 'submitted';
-    }
+    const badge = assignmentBadge(this.content);
     this.iconPath = (badge === 'none' && corner === 'none' && !hasUnreviewed)
       ? IconGenerator.getColoredIcon(color, shape)
       : IconGenerator.getColoredIconWithBadge(color, shape, badge, corner, hasUnreviewed);
