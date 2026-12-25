@@ -437,6 +437,40 @@ input[type='color'] {
 .color-input-row input[type='text'] {
   flex: 1;
 }
+/*
+ * A row of colors to pick from, under a color input. The fill of each option
+ * is the data being picked, so it arrives as an inline style; everything
+ * around it follows the theme.
+ */
+.color-palette-label {
+  margin: var(--sp-3) 0 var(--sp-1);
+  font-size: var(--font-size-sm);
+  color: var(--c-fg-muted);
+}
+.color-palette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--sp-6);
+}
+.color-palette-actions {
+  margin: var(--sp-2) 0 var(--sp-1);
+}
+button.color-option {
+  width: var(--sp-6);
+  height: var(--sp-6);
+  padding: 0;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+}
+button.color-option:hover:not(:disabled) {
+  opacity: 0.85;
+}
+button.color-option.active {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 1px;
+}
 select {
   cursor: pointer;
 }

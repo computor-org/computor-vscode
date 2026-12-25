@@ -278,8 +278,14 @@ Content types define the nature of assignments:
 2. Configure:
    - Content kind (submittable or not)
    - Name (e.g., "Homework", "Lab", "Exam")
-   - Color (optional)
+   - Color: pick one of the preset colors, one of **My colors**, or **Other color…** to type a
+     hex, `rgb()`, `hsl()` or CSS color name (a typed color is added to **My colors**)
 3. Use this type when creating course content
+
+To change a type's color later, click the type: its page shows the color picker, the preset
+colors and **My colors**. Click a swatch, then **Save Changes**. **Add to my colors** keeps the
+current color for your other content types; on a color from **My colors** the same button
+removes it. **My colors** is stored in VS Code for you, not on the course.
 
 #### Creating Course Groups
 
