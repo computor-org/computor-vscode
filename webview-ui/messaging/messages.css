@@ -114,8 +114,10 @@ body {
 
 .message-meta {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
+  gap: var(--sp-1) var(--sp-2);
   font-size: var(--font-size-sm);
   color: var(--c-fg-muted);
 }
@@ -134,8 +136,11 @@ body {
 
 .message-meta-right {
   display: flex;
-  gap: var(--sp-2);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-1) var(--sp-2);
   align-items: center;
+  margin-left: auto;
 }
 
 .message-reply-button {
@@ -144,6 +149,14 @@ body {
 
 .message-meta-date {
   font-size: var(--font-size-xs);
+  /* A time reads as one unit: in a narrow panel it moves to its own line
+     rather than breaking inside the date. */
+  white-space: nowrap;
+}
+
+/* The "Edited" badge; the edit time is its tooltip. */
+.message-edited {
+  cursor: help;
 }
 
 .message-title {

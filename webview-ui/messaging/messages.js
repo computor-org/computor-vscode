@@ -123,7 +123,7 @@
 
   // Thread assembly and ordering live in shared/messageThreads.js — pure, and
   // unit-tested there.
-  const { buildThreads, flattenThreads } = window.ComputorWebview.messageThreads;
+  const { buildThreads, flattenThreads, isEdited } = window.ComputorWebview.messageThreads;
 
   function renderMarkdown(text) {
     if (!text) {
@@ -377,9 +377,23 @@
       );
     }
 
+    // The send time, not the edit time: the list is ordered by when messages
+    // were written, and a row dated by its last edit read as newer than the
+    // reply below it (computor-org/issues#503). An edit is an "Edited" badge
+    // beside it, with the edit time on hover.
     metaRight.appendChild(
-      createElement('span', { textContent: formatDate(message.updated_at || message.created_at), className: 'message-meta-date' })
+      createElement('span', { textContent: formatDate(message.created_at || message.updated_at), className: 'message-meta-date' })
     );
+    if (isEdited(message)) {
+      const editedAt = formatDate(message.updated_at);
+      metaRight.appendChild(
+        createElement('span', {
+          className: 'badge xs badge-muted message-edited',
+          textContent: say('Edited', 'Bearbeitet'),
+          attributes: { title: say(`Last edited on ${editedAt}`, `Zuletzt bearbeitet am ${editedAt}`) }
+        })
+      );
+    }
 
     meta.appendChild(metaLeft);
     meta.appendChild(metaRight);

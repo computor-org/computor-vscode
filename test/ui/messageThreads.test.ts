@@ -12,12 +12,14 @@ type Msg = {
   updated_at?: string;
   parent_id?: string | null;
   level?: number;
+  is_deleted?: boolean;
 };
 
-const { buildThreads, flattenThreads, compareWritten } = threadsAsset as {
+const { buildThreads, flattenThreads, compareWritten, isEdited } = threadsAsset as {
   buildThreads: (m: Msg[], o?: { newestFirst?: boolean }) => any[];
   flattenThreads: (t: any[], d?: number) => any[];
   compareWritten: (a: Msg, b: Msg) => number;
+  isEdited: (m: Msg) => boolean;
 };
 
 const at = (min: number) => `2026-08-11T12:${String(min).padStart(2, '0')}:00Z`;
@@ -141,5 +143,46 @@ describe('webview-ui/shared/messageThreads — flattening', () => {
       'b',
       'b1'
     ]);
+  });
+});
+
+describe('webview-ui/shared/messageThreads — edited marker', () => {
+  // computor-org/issues#503: the row shows when the message was sent; an
+  // edit is only a marker beside it.
+  it('marks a message whose updated_at moved after it was sent', () => {
+    expect(isEdited({ id: 'a', created_at: at(19), updated_at: at(22) })).to.equal(true);
+  });
+
+  it('does not mark a message that was never edited', () => {
+    // created_at and updated_at come from the same now() on insert.
+    expect(isEdited({ id: 'a', created_at: at(19), updated_at: at(19) })).to.equal(false);
+  });
+
+  it('ignores sub-second drift between the two timestamps', () => {
+    expect(
+      isEdited({ id: 'a', created_at: '2026-08-11T12:19:00.000Z', updated_at: '2026-08-11T12:19:00.400Z' })
+    ).to.equal(false);
+  });
+
+  it('does not mark a deleted message as edited', () => {
+    expect(
+      isEdited({ id: 'a', created_at: at(19), updated_at: at(22), is_deleted: true })
+    ).to.equal(false);
+  });
+
+  it('does not mark a message with a missing or unreadable timestamp', () => {
+    expect(isEdited({ id: 'a', created_at: at(19) })).to.equal(false);
+    expect(isEdited({ id: 'a', updated_at: at(22) })).to.equal(false);
+    expect(isEdited({ id: 'a', created_at: 'garbage', updated_at: at(22) })).to.equal(false);
+  });
+
+  it('an edit does not move the message in the thread', () => {
+    const roots = buildThreads([
+      { id: 'mine', created_at: at(19), updated_at: at(22) },
+      { id: 'reply', created_at: at(20), parent_id: 'mine' }
+    ]);
+    const flat = flattenThreads(roots);
+    expect(flat.map((m) => m.id)).to.deep.equal(['mine', 'reply']);
+    expect(isEdited(flat[0])).to.equal(true);
   });
 });
